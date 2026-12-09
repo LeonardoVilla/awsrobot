@@ -1,0 +1,41 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: RoboLearn - DynamoDB (programas) + S3 privado para o frontend + politica IAM para a API
+
+Resources:
+  ProgramsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: robolearn-programs
+      BillingMode: PROVISIONED # 5/5 fica dentro do nivel gratuito (25 WCU/RCU)
+      ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+      AttributeDefinitions:
+        - { AttributeName: classroom, AttributeType: S }
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: classroom, KeyType: HASH }
+        - { AttributeName: id, KeyType: RANGE }
+
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Anexe esta politica ao role da instancia EC2 / task que roda a API.
+  ApiDynamoPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:Query, dynamodb:DeleteItem]
+            Resource: !GetAtt ProgramsTable.Arn
+
+Outputs:
+  TableName: { Value: !Ref ProgramsTable }
+  WebBucketName: { Value: !Ref WebBucket }
+  ApiPolicyArn: { Value: !Ref ApiDynamoPolicy }

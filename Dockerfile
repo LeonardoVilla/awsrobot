@@ -1,0 +1,10 @@
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY server/package.json server/
+COPY web/package.json web/
+RUN npm ci -w server --omit=dev
+COPY server server
+ENV PORT=3001
+EXPOSE 3001
+CMD ["node", "server/src/server.js"]

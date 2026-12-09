@@ -1,0 +1,26 @@
+# Tudo com um comando:            docker compose up --build      -> http://localhost:8080
+# Com Cassandra de verdade:       STORE=cassandra docker compose --profile cassandra up --build
+# IA real (opcional):             OPENAI_API_KEY=sk-... docker compose up --build
+services:
+  api:
+    build: .
+    environment:
+      STORE: ${STORE:-memory}
+      CASSANDRA_HOSTS: cassandra
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    restart: on-failure # no modo cassandra, tenta de novo até o banco ficar pronto
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports: ['8080:80']
+    depends_on: [api]
+
+  cassandra:
+    image: cassandra:4.1
+    profiles: [cassandra]
+    ports: ['9042:9042']
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M

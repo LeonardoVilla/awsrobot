@@ -1,0 +1,15 @@
+:root { font-family: system-ui, sans-serif; color: #1c2430; }
+body { margin: 0; background: #f6f8fb; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.nav { display: flex; gap: 14px; align-items: center; padding: 10px 16px; background: #1976d2; color: #fff; }
+.nav a { color: #cfe5ff; text-decoration: none; }
+.nav a.active { color: #fff; font-weight: 700; }
+.spacer { flex: 1; }
+.toolbar, .ai { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.lab { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.blockly, a-scene, .map { height: 480px; border: 1px solid #cfd8e3; border-radius: 6px; }
+.map { height: 560px; }
+.list { list-style: none; padding: 0; }
+.list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3e8ef; }
+.ok { color: #2e7d32; } .off { color: #888; } .error { color: #c62828; }
+@media (max-width: 800px) { .lab { grid-template-columns: 1fr; } }
