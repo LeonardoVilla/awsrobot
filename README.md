@@ -2,6 +2,15 @@
 
 Plataforma educacional simples: o aluno programa um robô virtual com blocos, vê o resultado em 3D, ouve notas musicais e compartilha a arena em tempo real com a turma.
 
+## Funcionalidades pedagógicas
+
+- **Trilha de 6 missões** (`server/src/missions.js`): sequência → planejamento → repetição → condicionais, cada uma com objetivo, obstáculos e limite de blocos.
+- **Código ao vivo**: os blocos viram JavaScript legível ao lado do editor (ponte blocos → texto).
+- **Execução passo a passo**: o bloco em execução é destacado; velocidade ajustável.
+- **Sensores e decisões**: `caminho livre?`, `chegou ao objetivo?`, `repetir até`, `se/senão`; o simulador (`web/src/sim.js`) reage ao mundo.
+- **Painel da turma** (`/turma`): progresso por aluno e missão salvo no NoSQL.
+- Limitação conhecida: a conclusão da missão é validada no navegador (o servidor confere só missão e limite de blocos). Para avaliação oficial, rode o simulador também no servidor.
+
 ## Requisitos → onde estão no projeto
 
 | Requisito | Onde |

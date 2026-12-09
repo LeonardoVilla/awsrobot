@@ -13,6 +13,7 @@ export function createDynamoStore({
   table = process.env.DYNAMO_TABLE ?? 'robolearn-programs',
   region = process.env.AWS_REGION ?? 'us-east-1',
   endpoint = process.env.DYNAMO_ENDPOINT, // ex.: DynamoDB Local
+  progressTable = process.env.DYNAMO_PROGRESS_TABLE ?? 'robolearn-progress',
 } = {}) {
   const doc = DynamoDBDocumentClient.from(new DynamoDBClient({ region, endpoint }));
 
@@ -40,6 +41,23 @@ export function createDynamoStore({
     async remove(classroom, id) {
       await doc.send(new DeleteCommand({ TableName: table, Key: { classroom, id } }));
       return true;
+    },
+    // Progresso: tabela separada; sort key = "aluno#missão" (um item por aluno/missão).
+    async saveProgress(p) {
+      await doc.send(
+        new PutCommand({ TableName: progressTable, Item: { ...p, id: `${p.student}#${p.mission_id}` } }),
+      );
+      return p;
+    },
+    async listProgress(classroom) {
+      const out = await doc.send(
+        new QueryCommand({
+          TableName: progressTable,
+          KeyConditionExpression: 'classroom = :c',
+          ExpressionAttributeValues: { ':c': classroom },
+        }),
+      );
+      return out.Items ?? [];
     },
   };
 }

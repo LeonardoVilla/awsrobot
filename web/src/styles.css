@@ -13,3 +13,13 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3e8ef; }
 .ok { color: #2e7d32; } .off { color: #888; } .error { color: #c62828; }
 @media (max-width: 800px) { .lab { grid-template-columns: 1fr; } }
+.mission { background: #fff; border: 1px solid #cfd8e3; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+.mission p { margin: 6px 0; }
+.badge { background: #e3f2fd; color: #0d47a1; border-radius: 10px; padding: 2px 10px; font-size: 13px; }
+.badge.over { background: #ffebee; color: #c62828; }
+.result { font-weight: 700; }
+.below { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+.code { background: #1e1e1e; color: #d4d4d4; padding: 10px; border-radius: 6px; min-height: 80px; max-height: 220px; overflow: auto; }
+.grid { border-collapse: collapse; background: #fff; }
+.grid th, .grid td { border: 1px solid #cfd8e3; padding: 6px 12px; text-align: center; }
+@media (max-width: 800px) { .below { grid-template-columns: 1fr; } }

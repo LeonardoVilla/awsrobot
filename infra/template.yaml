@@ -15,6 +15,19 @@ Resources:
         - { AttributeName: classroom, KeyType: HASH }
         - { AttributeName: id, KeyType: RANGE }
 
+  ProgressTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: robolearn-progress
+      BillingMode: PROVISIONED
+      ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+      AttributeDefinitions:
+        - { AttributeName: classroom, AttributeType: S }
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: classroom, KeyType: HASH }
+        - { AttributeName: id, KeyType: RANGE }
+
   WebBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -33,7 +46,7 @@ Resources:
         Statement:
           - Effect: Allow
             Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:Query, dynamodb:DeleteItem]
-            Resource: !GetAtt ProgramsTable.Arn
+            Resource: [!GetAtt ProgramsTable.Arn, !GetAtt ProgressTable.Arn]
 
 Outputs:
   TableName: { Value: !Ref ProgramsTable }
