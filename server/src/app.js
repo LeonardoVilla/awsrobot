@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { randomUUID } from 'node:crypto';
 import { getHint } from './ai.js';
+import { MISSIONS } from './missions.js';
 
 // Pontos de exemplo para o mapa (dados fictícios de demonstração).
 const PLACES = {
@@ -51,6 +52,30 @@ export function createApp(store) {
   app.delete('/api/programs/:id', async (req, res) => {
     await store.remove(classroomOf(req), req.params.id);
     res.status(204).end();
+  });
+
+  app.get('/api/missions', (_req, res) => res.json(MISSIONS));
+
+  app.get('/api/progress', async (req, res) => res.json(await store.listProgress(classroomOf(req))));
+
+  // O cliente informa a missão cumprida; o servidor valida o que consegue (missão, limite de blocos).
+  app.post('/api/progress', async (req, res) => {
+    const student = clean(req.body?.student, 40);
+    const mission = MISSIONS.find((m) => m.id === req.body?.missionId);
+    const blocks = Number(req.body?.blocks);
+    if (!student || !mission || !Number.isInteger(blocks) || blocks < 1 || blocks > 500)
+      return res.status(400).json({ error: 'student, missionId e blocks válidos são obrigatórios' });
+    if (mission.maxBlocks && blocks > mission.maxBlocks)
+      return res.status(400).json({ error: 'excede o limite de blocos da missão' });
+
+    const record = {
+      classroom: classroomOf(req),
+      student,
+      mission_id: mission.id,
+      blocks,
+      completed_at: new Date().toISOString(),
+    };
+    return res.status(201).json(await store.saveProgress(record));
   });
 
   app.post('/api/ai/hint', async (req, res) => {

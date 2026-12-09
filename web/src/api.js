@@ -13,4 +13,7 @@ export const api = {
   deleteProgram: (classroom, id) => request(`/api/programs/${id}?${q(classroom)}`, { method: 'DELETE' }),
   hint: (body) => request('/api/ai/hint', { method: 'POST', body: JSON.stringify(body) }),
   places: () => request('/api/places'),
+  missions: () => request('/api/missions'),
+  listProgress: (classroom) => request(`/api/progress?${q(classroom)}`),
+  saveProgress: (classroom, body) => request(`/api/progress?${q(classroom)}`, { method: 'POST', body: JSON.stringify(body) }),
 };

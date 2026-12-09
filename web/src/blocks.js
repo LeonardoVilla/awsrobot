@@ -1,8 +1,9 @@
 import * as Blockly from 'blockly';
-import { javascriptGenerator } from 'blockly/javascript';
+import { javascriptGenerator, Order } from 'blockly/javascript';
 
 // Blocos customizados do robô (Google Blockly) + geradores de código.
-// O código gerado apenas empilha comandos em `cmds`; quem anima é o simulador.
+// O código gerado chama `robot.forward()`, `robot.pathClear()`... — legível de propósito,
+// pois é exibido ao aluno como ponte entre blocos e programação em texto.
 Blockly.common.defineBlocksWithJsonArray([
   {
     type: 'robot_forward',
@@ -28,39 +29,56 @@ Blockly.common.defineBlocksWithJsonArray([
     nextStatement: null,
     colour: 20,
   },
+  { type: 'robot_path_clear', message0: 'caminho livre?', output: 'Boolean', colour: 260 },
+  { type: 'robot_at_goal', message0: 'chegou ao objetivo?', output: 'Boolean', colour: 260 },
 ]);
 
-javascriptGenerator.forBlock.robot_forward = (b) =>
-  `for (let i = 0; i < ${Number(b.getFieldValue('N')) || 1}; i++) cmds.push({ t: 'forward' });\n`;
-javascriptGenerator.forBlock.robot_turn = (b) =>
-  `cmds.push({ t: ${JSON.stringify(b.getFieldValue('DIR'))} });\n`;
-javascriptGenerator.forBlock.robot_beep = (b) =>
-  `cmds.push({ t: 'beep', note: ${JSON.stringify(b.getFieldValue('NOTE'))} });\n`;
+const gen = javascriptGenerator.forBlock;
+gen.robot_forward = (b) => {
+  const n = Number(b.getFieldValue('N')) || 1;
+  return n === 1 ? 'robot.forward();\n' : `for (let passo = 0; passo < ${n}; passo++) robot.forward();\n`;
+};
+gen.robot_turn = (b) => `robot.${b.getFieldValue('DIR') === 'left' ? 'left' : 'right'}();\n`;
+gen.robot_beep = (b) => `robot.beep(${JSON.stringify(b.getFieldValue('NOTE'))});\n`;
+gen.robot_path_clear = () => ['robot.pathClear()', Order.FUNCTION_CALL];
+gen.robot_at_goal = () => ['robot.atGoal()', Order.FUNCTION_CALL];
+
+const ifElse = { kind: 'block', type: 'controls_if', extraState: { hasElse: true } };
 
 export const toolbox = {
   kind: 'categoryToolbox',
   contents: [
     {
-      kind: 'category',
-      name: 'Robô',
-      colour: '210',
+      kind: 'category', name: 'Robô', colour: '210',
       contents: [{ kind: 'block', type: 'robot_forward' }, { kind: 'block', type: 'robot_turn' }, { kind: 'block', type: 'robot_beep' }],
     },
-    { kind: 'category', name: 'Laços', colour: '120', contents: [{ kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: { shadow: { type: 'math_number', fields: { NUM: 4 } } } } }] },
-    { kind: 'category', name: 'Lógica', colour: '210', contents: [{ kind: 'block', type: 'controls_if' }] },
+    {
+      kind: 'category', name: 'Laços', colour: '120',
+      contents: [
+        { kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: { shadow: { type: 'math_number', fields: { NUM: 4 } } } } },
+        { kind: 'block', type: 'controls_whileUntil', fields: { MODE: 'UNTIL' } },
+      ],
+    },
+    {
+      kind: 'category', name: 'Decisões', colour: '260',
+      contents: [
+        { kind: 'block', type: 'controls_if' }, ifElse,
+        { kind: 'block', type: 'robot_path_clear' }, { kind: 'block', type: 'robot_at_goal' },
+        { kind: 'block', type: 'logic_negate' },
+      ],
+    },
   ],
 };
 
-// Executa o programa dos blocos e devolve a lista de comandos (limite evita laços infinitos).
-export function compile(workspace) {
-  const code = javascriptGenerator.workspaceToCode(workspace);
-  const cmds = [];
-  const guardedPush = cmds.push.bind(cmds);
-  cmds.push = (c) => {
-    if (cmds.length >= 500) throw new Error('Programa muito longo (máx. 500 comandos)');
-    return guardedPush(c);
-  };
-  // eslint-disable-next-line no-new-func
-  new Function('cmds', code)(cmds);
-  return cmds;
+// Gera o JavaScript dos blocos.
+//  mark = true  → injeta marcações (id do bloco, proteção de laço infinito) para a execução;
+//  mark = false → código limpo para exibir ao aluno.
+export function generate(workspace, { mark = false } = {}) {
+  javascriptGenerator.STATEMENT_PREFIX = mark ? 'robot.mark(%1);\n' : null;
+  javascriptGenerator.INFINITE_LOOP_TRAP = mark
+    ? 'if (--loopGuard < 0) throw new Error("Laço infinito: o programa nunca termina");\n'
+    : null;
+  return javascriptGenerator.workspaceToCode(workspace);
 }
+
+export const countBlocks = (workspace) => workspace.getAllBlocks(false).filter((b) => !b.isShadow()).length;

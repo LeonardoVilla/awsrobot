@@ -1,6 +1,7 @@
 // Armazenamento em memória: usado em dev e nos testes (STORE=memory).
 export function createMemoryStore() {
   const data = new Map(); // key = `${classroom}#${id}`
+  const progress = new Map(); // key = `${classroom}#${student}#${mission_id}`
 
   return {
     async list(classroom) {
@@ -17,6 +18,13 @@ export function createMemoryStore() {
     },
     async remove(classroom, id) {
       return data.delete(`${classroom}#${id}`);
+    },
+    async saveProgress(p) {
+      progress.set(`${p.classroom}#${p.student}#${p.mission_id}`, p);
+      return p;
+    },
+    async listProgress(classroom) {
+      return [...progress.values()].filter((p) => p.classroom === classroom);
     },
   };
 }

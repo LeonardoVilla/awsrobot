@@ -23,6 +23,13 @@ export async function createCassandraStore({
      ) WITH CLUSTERING ORDER BY (id DESC)`,
   );
 
+  await client.execute(
+    `CREATE TABLE IF NOT EXISTS progress (
+       classroom text, student text, mission_id text, blocks int, completed_at timestamp,
+       PRIMARY KEY ((classroom), student, mission_id)
+     )`,
+  );
+
   const q = (cql, params) => client.execute(cql, params, { prepare: true });
   const toObj = (r) => ({ ...r, created_at: r.created_at?.toISOString?.() ?? r.created_at });
 
@@ -45,6 +52,17 @@ export async function createCassandraStore({
     async remove(classroom, id) {
       await q('DELETE FROM programs WHERE classroom = ? AND id = ?', [classroom, id]);
       return true;
+    },
+    async saveProgress(p) {
+      await q(
+        'INSERT INTO progress (classroom, student, mission_id, blocks, completed_at) VALUES (?, ?, ?, ?, ?)',
+        [p.classroom, p.student, p.mission_id, p.blocks, new Date(p.completed_at)],
+      );
+      return p;
+    },
+    async listProgress(classroom) {
+      const rs = await q('SELECT * FROM progress WHERE classroom = ?', [classroom]);
+      return rs.rows.map((r) => ({ ...r, completed_at: r.completed_at?.toISOString?.() ?? r.completed_at }));
     },
   };
 }
